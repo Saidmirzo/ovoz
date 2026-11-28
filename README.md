@@ -3,6 +3,11 @@
 <h1 align="center">Ovoz</h1>
 <p align="center">O‘zbekcha ovozdan matnga — istalgan ilova ustida, bir bosishda.</p>
 
+<p align="center">
+  <a href="https://github.com/Saidmirzo/ovoz/releases/latest/download/Ovoz.apk"><b>⬇️ APK’ni yuklab olish va shu yerda sinab ko‘rish mumkin</b></a><br>
+  <sub>Android 7.0+ · tayyor build, standart API kalit ichida — o‘rnating va darhol ishlating</sub>
+</p>
+
 ## Nima uchun
 
 Telefonda o‘zbekcha uzun xabar yozish qiyin, standart klaviaturalarning ovozli kiritishi esa o‘zbek tilini yaxshi tanimaydi.
@@ -22,21 +27,26 @@ o‘zbekcha matnga aylantiradi va u darhol buferga tushadi. Keyin uni Telegram, 
 - **Bir nechta API kalit** — qo‘shish, tekshirish, tahrirlash, o‘chirish, faol kalitni tanlash; limit tugasa keyingisiga avtomatik o‘tadi.
 - **Sozlamalar** — natija oynasi va avto-nusxalash on/off, oynaning yopilish vaqti, Lotin/Kirill, tutuq belgisi (o' / oʻ),
   model tanlash, tugma o‘lchami va shaffofligi, tebranish, audioni saqlash.
+- **Qo‘llanma** — birinchi ochilishda qisqa yo‘riqnoma “shu yerga o‘ting” deb kerakli joylarni ko‘rsatadi (Sozlamalardan qayta ko‘rish mumkin).
 - **Jimlik himoyasi** — hech kim gapirmasa so‘rov yuborilmaydi, model o‘zidan matn “to‘qib” chiqarmaydi.
 
 ## Skrinshotlar
 
-| Bosh sahifa | Yozish | Yuklanish | Natija |
+| Qo‘llanma | Qo‘llanma: yozish | Bosh sahifa | Yozish |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="190"> | <img src="docs/screenshots/recording.png" width="190"> | <img src="docs/screenshots/loading.png" width="190"> | <img src="docs/screenshots/result.png" width="190"> |
+| <img src="docs/screenshots/guide-start.png" width="190"> | <img src="docs/screenshots/guide-record.png" width="190"> | <img src="docs/screenshots/home.png" width="190"> | <img src="docs/screenshots/recording.png" width="190"> |
 
-| Nusxalandi | Yopish uchun sudrash | Chap chekkada yozish | Tarix |
+| Yuklanish | Natija | Nusxalandi | Yopish uchun sudrash |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/copied.png" width="190"> | <img src="docs/screenshots/drag-close.png" width="190"> | <img src="docs/screenshots/recording-left.png" width="190"> | <img src="docs/screenshots/history.png" width="190"> |
+| <img src="docs/screenshots/loading.png" width="190"> | <img src="docs/screenshots/result.png" width="190"> | <img src="docs/screenshots/copied.png" width="190"> | <img src="docs/screenshots/drag-close.png" width="190"> |
 
-| Yozuv tafsilotlari | Sozlamalar | Model va tugma |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/history-entry.png" width="190"> | <img src="docs/screenshots/settings.png" width="190"> | <img src="docs/screenshots/settings-model.png" width="190"> |
+| Chap chekkada yozish | Tarix | Yozuv tafsilotlari | Sozlamalar |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/recording-left.png" width="190"> | <img src="docs/screenshots/history.png" width="190"> | <img src="docs/screenshots/history-entry.png" width="190"> | <img src="docs/screenshots/settings.png" width="190"> |
+
+| Model va tugma |
+|:---:|
+| <img src="docs/screenshots/settings-model.png" width="190"> |
 
 ## Texnologiyalar
 

@@ -11,6 +11,7 @@ import '../core/native_bridge.dart';
 import '../core/recorder.dart';
 import 'mic_button.dart';
 import 'theme.dart';
+import 'tour.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -135,9 +136,10 @@ class _HomePageState extends State<HomePage> {
               ),
             ]),
             const SizedBox(height: 18),
-            if (NativeBridge.instance.supportsBubble) const _BubbleCard(),
+            if (NativeBridge.instance.supportsBubble) KeyedSubtree(key: TourKeys.bubble, child: const _BubbleCard()),
             const SizedBox(height: 8),
             Center(
+              key: TourKeys.mic,
               child: MicButton(
                 state: _state,
                 level: _level,

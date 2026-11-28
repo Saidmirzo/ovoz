@@ -8,6 +8,7 @@ import 'ui/history_page.dart';
 import 'ui/home_page.dart';
 import 'ui/settings_page.dart';
 import 'ui/theme.dart';
+import 'ui/tour.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +46,14 @@ class _ShellState extends State<Shell> {
     final b = NativeBridge.instance;
     b.openTab.listen(_openTab);
     b.initialTab().then((t) { if (t != null) _openTab(t); });
+    Tour.replay = () {
+      setState(() => _tab = 0);
+      WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) Tour.show(context); });
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (mounted && _tab == 0) Tour.showIfFirstRun(context);
+    });
   }
 
   void _openTab(String t) {
@@ -58,6 +67,7 @@ class _ShellState extends State<Shell> {
     return Scaffold(
       body: IndexedStack(index: _tab, children: const [HomePage(), HistoryPage(), SettingsPage()]),
       bottomNavigationBar: NavigationBar(
+        key: TourKeys.navBar,
         selectedIndex: _tab,
         height: 68,
         onDestinationSelected: (i) => setState(() => _tab = i),

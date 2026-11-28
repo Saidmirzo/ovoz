@@ -6,6 +6,7 @@ import '../core/gemini.dart';
 import '../core/native_bridge.dart';
 import '../core/settings.dart';
 import 'theme.dart';
+import 'tour.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -168,7 +169,15 @@ class SettingsPage extends StatelessWidget {
                       onChanged: (v) => ctl.update((x) => x.copyWith(saveAudio: v)),
                     ),
                   ]),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => Tour.replay?.call(),
+                      icon: const Icon(Icons.help_outline_rounded, size: 20),
+                      label: const Text('Qo‘llanmani qayta ko‘rish'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Center(
                     child: Column(children: [
                       const LogoMark(size: 36),
