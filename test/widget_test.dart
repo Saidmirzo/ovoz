@@ -25,4 +25,9 @@ void main() {
     expect(s.orderedKeys.map((k) => k.id), ['b', 'a']);
     expect(s.copyWith(keyFallback: false).orderedKeys.map((k) => k.id), ['b']);
   });
+  test('audio MIME type follows the file extension', () {
+    expect(Gemini.mimeFor('/a/rec_1.ogg'), 'audio/ogg');
+    expect(Gemini.mimeFor('/a/rec_1.m4a'), 'audio/aac');
+    expect(Gemini.mimeFor('/a/old.wav'), 'audio/wav');
+  });
 }

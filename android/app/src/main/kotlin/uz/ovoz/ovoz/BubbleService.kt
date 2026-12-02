@@ -61,7 +61,7 @@ class BubbleService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private var settings = OvozSettings()
-    private var recorder: WavRecorder? = null
+    private var recorder: VoiceRecorder? = null
     private var recFile: File? = null
     private var tapMode = false
     private var busy = false
@@ -93,10 +93,11 @@ class BubbleService : Service() {
         val debuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (debuggable && intent?.action == "uz.ovoz.action.TEST_FILE") {
             val src = File(intent.getStringExtra("path") ?: "")
-            if (src.exists() && !busy && recorder == null) {
+            if (src.exists() && !busy && recorder == null && ::bubble.isInitialized) {
                 val dir = File(filesDir, "audio").apply { mkdirs() }
-                val f = File(dir, "test_${System.currentTimeMillis()}.wav")
-                src.copyTo(f)
+                val f = SpeechEncoder.encodeWav(src, File(dir, "test_${System.currentTimeMillis()}"),
+                    intent.getStringExtra("ext") ?: SpeechEncoder.preferredExt())
+                android.util.Log.i("Ovoz", "test file encoded: ${f.name} ${src.length()} -> ${f.length()} bytes")
                 if (tucked) tuck(false)
                 transcribe(f, 3700, null)
             }
@@ -350,15 +351,14 @@ class BubbleService : Service() {
         }
         hideCard()
         val dir = File(filesDir, "audio").apply { mkdirs() }
-        val f = File(dir, "rec_${System.currentTimeMillis()}.wav")
-        val r = WavRecorder(f) { lvl -> bubble.level = lvl; stage.level = lvl }
+        val r = VoiceRecorder(File(dir, "rec_${System.currentTimeMillis()}")) { lvl -> bubble.level = lvl; stage.level = lvl }
         try {
             r.start()
         } catch (e: Exception) {
             showCard("Mikrofonni ochib bo‘lmadi: ${e.message}", isError = true, subtitle = "Mikrofon", copied = false, retry = null)
             return
         }
-        recorder = r; recFile = f; tapMode = tap
+        recorder = r; recFile = r.file; tapMode = tap
         haptic()
         if (tucked) tuck(false)
         bubble.tapMode = tap

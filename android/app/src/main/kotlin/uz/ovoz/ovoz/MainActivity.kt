@@ -71,7 +71,7 @@ class MainActivity : FlutterActivity() {
         val path = i?.getStringExtra("testFile") ?: return
         if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
         i.removeExtra("testFile")
-        startService(Intent(this, BubbleService::class.java).setAction("uz.ovoz.action.TEST_FILE").putExtra("path", path))
+        startService(Intent(this, BubbleService::class.java).setAction("uz.ovoz.action.TEST_FILE").putExtra("path", path).putExtra("ext", i.getStringExtra("ext")))
         moveTaskToBack(true)
     }
 

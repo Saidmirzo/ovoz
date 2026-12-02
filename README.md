@@ -54,7 +54,7 @@ o‘zbekcha matnga aylantiradi va u darhol buferga tushadi. Keyin uni Telegram, 
 |---|---|
 | Ilova | Flutter 3 / Dart 3 (Android + iOS), Material 3, yorug‘ va qorong‘i mavzu |
 | Suzuvchi tugma | Native Kotlin: `TYPE_APPLICATION_OVERLAY` oynalar, `microphone` turidagi foreground service, Canvas animatsiyalar |
-| Ovoz yozish | 16 kHz mono 16-bit WAV (`AudioRecord`, Flutter’da `record`) |
+| Ovoz yozish | 16 kHz mono, yozish paytida siqiladi: Android 10+ da Opus/OGG 24 kbps, eskilarida va iOS’da AAC/M4A 32 kbps — WAV’dan ~7× kichik, aniqlik o‘zgarmaydi (`AudioRecord` + `MediaCodec`, Flutter’da `record`) |
 | Nutqni aniqlash | Google Gemini API (`gemini-3.5-flash`, zaxira: 3.8-flash → 3.5-transcribe → flash-lite) |
 | Saqlash | `sqflite` (tarix, native bilan umumiy baza), `shared_preferences` (sozlamalar) |
 | Boshqa | `permission_handler`, `http`, `intl`, `flutter_launcher_icons` |

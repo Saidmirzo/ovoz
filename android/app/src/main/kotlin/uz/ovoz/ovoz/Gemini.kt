@@ -49,7 +49,8 @@ Output only the transcription text."""
         val keys = s.orderedKeys().filter { it.key.isNotBlank() }
         if (keys.isEmpty()) throw TranscribeException("API kalit kiritilmagan. Sozlamalardan kalit qo‘shing.")
         val bytes = wav.readBytes()
-        if (isSilent(bytes)) throw TranscribeException("Ovoz eshitilmadi. Mikrofonga yaqinroq va balandroq gapirib ko‘ring.")
+        val mime = SpeechEncoder.mimeFor(wav)
+        if (mime == "audio/wav" && isSilent(bytes)) throw TranscribeException("Ovoz eshitilmadi. Mikrofonga yaqinroq va balandroq gapirib ko‘ring.")
         val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
         val models = (listOf(s.model) + FALLBACK_MODELS).distinct()
         val badKeys = mutableSetOf<String>()
@@ -57,7 +58,7 @@ Output only the transcription text."""
         for (model in models) {
             for (k in keys) {
                 if (k.id in badKeys) continue
-                val r = call(model, k.key, b64, s, thinking = supportsThinking(model))
+                val r = call(model, k.key, b64, mime, s, thinking = supportsThinking(model))
                 when {
                     r.ok -> {
                         val text = postProcess(r.text, s.apostrophe)
@@ -94,13 +95,13 @@ Output only the transcription text."""
 
     private class Resp(val ok: Boolean, val code: Int, val text: String = "", val message: String = "")
 
-    private fun call(model: String, key: String, b64: String, s: OvozSettings, thinking: Boolean): Resp {
+    private fun call(model: String, key: String, b64: String, mime: String, s: OvozSettings, thinking: Boolean): Resp {
         val body = JSONObject().apply {
             put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt(s.script)))))
             put("contents", JSONArray().put(JSONObject().apply {
                 put("role", "user")
                 put("parts", JSONArray()
-                    .put(JSONObject().put("inlineData", JSONObject().put("mimeType", "audio/wav").put("data", b64)))
+                    .put(JSONObject().put("inlineData", JSONObject().put("mimeType", mime).put("data", b64)))
                     .put(JSONObject().put("text", "Transcribe this audio.")))
             }))
             put("generationConfig", JSONObject().apply {
@@ -133,7 +134,7 @@ Output only the transcription text."""
                 Resp(true, code, sb.toString())
             } else {
                 val msg = try { JSONObject(raw).getJSONObject("error").optString("message") } catch (e: Exception) { raw }
-                if (code == 400 && thinking && msg.contains("hinking")) return call(model, key, b64, s, false)
+                if (code == 400 && thinking && msg.contains("hinking")) return call(model, key, b64, mime, s, false)
                 Resp(false, code, message = msg)
             }
         } catch (e: java.io.IOException) {

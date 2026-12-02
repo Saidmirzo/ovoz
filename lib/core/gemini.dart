@@ -62,6 +62,26 @@ Output only the transcription text.''';
     return true;
   }
 
+  /// MIME type Gemini expects for a recorded file.
+  static String mimeFor(String path) {
+    final ext = path.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'ogg':
+      case 'opus':
+        return 'audio/ogg';
+      case 'm4a':
+      case 'mp4':
+      case 'aac':
+        return 'audio/aac';
+      case 'mp3':
+        return 'audio/mp3';
+      case 'flac':
+        return 'audio/flac';
+      default:
+        return 'audio/wav';
+    }
+  }
+
   static bool _thinking(String m) =>
       m.startsWith('gemini-3') && m.contains('flash') && !m.contains('transcribe') && !m.contains('lite');
 
@@ -69,7 +89,8 @@ Output only the transcription text.''';
     final keys = s.orderedKeys.where((k) => k.key.trim().isNotEmpty).toList();
     if (keys.isEmpty) throw TranscribeException('API kalit kiritilmagan. Sozlamalardan kalit qo‘shing.');
     final bytes = await wav.readAsBytes();
-    if (isSilent(bytes)) throw TranscribeException('Ovoz eshitilmadi. Mikrofonga yaqinroq va balandroq gapirib ko‘ring.');
+    final mime = mimeFor(wav.path);
+    if (mime == 'audio/wav' && isSilent(bytes)) throw TranscribeException('Ovoz eshitilmadi. Mikrofonga yaqinroq va balandroq gapirib ko‘ring.');
     final b64 = base64Encode(bytes);
     final models = {s.model, ...fallbackModels}.toList();
     final bad = <String>{};
@@ -77,7 +98,7 @@ Output only the transcription text.''';
     for (final model in models) {
       for (final k in keys) {
         if (bad.contains(k.id)) continue;
-        final r = await _call(model, k.key, b64, s, _thinking(model));
+        final r = await _call(model, k.key, b64, mime, s, _thinking(model));
         if (r.ok) {
           final text = postProcess(r.text, s.apostrophe);
           if (text.isEmpty) throw TranscribeException('Nutq aniqlanmadi. Biroz balandroq gapirib ko‘ring.');
@@ -118,7 +139,7 @@ Output only the transcription text.''';
     }
   }
 
-  static Future<_Resp> _call(String model, String key, String b64, AppSettings s, bool thinking) async {
+  static Future<_Resp> _call(String model, String key, String b64, String mime, AppSettings s, bool thinking) async {
     final body = {
       'systemInstruction': {
         'parts': [
@@ -130,7 +151,7 @@ Output only the transcription text.''';
           'role': 'user',
           'parts': [
             {
-              'inlineData': {'mimeType': 'audio/wav', 'data': b64}
+              'inlineData': {'mimeType': mime, 'data': b64}
             },
             {'text': 'Transcribe this audio.'}
           ]
@@ -166,7 +187,7 @@ Output only the transcription text.''';
         msg = res.body;
       }
       if (res.statusCode == 400 && thinking && msg.contains('hinking')) {
-        return _call(model, key, b64, s, false);
+        return _call(model, key, b64, mime, s, false);
       }
       return _Resp(false, res.statusCode, message: msg);
     } on SocketException catch (e) {
