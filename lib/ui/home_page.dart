@@ -29,6 +29,7 @@ class _HomePageState extends State<HomePage> {
   MicState _state = MicState.idle;
   double _level = 0;
   bool _tapMode = false;
+  bool _starting = false;
   DateTime? _recStart;
   Timer? _clock;
   HistoryEntry? _last;
@@ -59,7 +60,16 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _start({required bool tap}) async {
-    if (_state != MicState.idle) return;
+    if (_state != MicState.idle || _starting) return;
+    _starting = true;
+    try {
+      await _startRecording(tap: tap);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _startRecording({required bool tap}) async {
     if (!await _rec.hasPermission()) {
       _snack('Mikrofon ruxsati kerak');
       return;

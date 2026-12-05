@@ -78,8 +78,11 @@ class DesktopController extends ChangeNotifier
 
   HotKey? _hotKey;
   HotKey get hotKey => _hotKey ?? defaultHotKey();
+  // `modifiers` must be a list, never null: the macOS (`as! Array`) and Windows (`std::get`)
+  // plugins crash the whole app on a null list — that closed Ovoz as soon as recording began.
   final _esc = HotKey(
     key: PhysicalKeyboardKey.escape,
+    modifiers: const [],
     scope: HotKeyScope.system,
   );
   bool _escRegistered = false;
@@ -104,6 +107,15 @@ class DesktopController extends ChangeNotifier
   bool _dragBusy = false;
   bool _lastBubbleSetting = true;
   Map<String, dynamic>? _lastHotkeySetting;
+
+  /// Global shortcuts repeat while held (Carbon hot keys on macOS, RegisterHotKey on Windows,
+  /// keybinder on Linux): every repeat used to toggle again and close the overlay at once.
+  DateTime _lastHotkeyEvent = DateTime(0);
+  bool _hotkeyHeld = false;
+  static const _repeatWindow = Duration(milliseconds: 650);
+
+  /// start()/stop() are in progress: further toggles are ignored until they finish.
+  bool _busy = false;
 
   // ------------------------------------------------------------------ startup
 
@@ -193,12 +205,13 @@ class DesktopController extends ChangeNotifier
           return;
         }
         if (cmd == 'toggle') {
-          toggle();
+          _onShortcut();
         } else {
           showPanel();
         }
       },
-      onError: (_) {},
+      onDone: s.destroy,
+      onError: (_) => s.destroy(),
       cancelOnError: true,
     );
   }
@@ -241,7 +254,7 @@ class DesktopController extends ChangeNotifier
       final h = HotKey.fromJson(j);
       return HotKey(
         key: h.key,
-        modifiers: h.modifiers,
+        modifiers: h.modifiers ?? const [],
         scope: HotKeyScope.system,
       );
     } catch (_) {
@@ -259,7 +272,11 @@ class DesktopController extends ChangeNotifier
     final hk = _configuredHotKey();
     _hotKey = hk;
     try {
-      await hotKeyManager.register(hk, keyDownHandler: (_) => toggle());
+      await hotKeyManager.register(
+        hk,
+        keyDownHandler: (_) => _onShortcut(),
+        keyUpHandler: (_) => _hotkeyHeld = false,
+      );
       hotkeyError = null;
     } catch (e) {
       hotkeyError =
@@ -283,6 +300,18 @@ class DesktopController extends ChangeNotifier
     try {
       await hotKeyManager.unregister(_esc);
     } catch (_) {}
+  }
+
+  /// Global shortcut / `ovoz --toggle`. Auto-repeat events of a held shortcut arrive every
+  /// ~30–80 ms, so a press that follows the previous event too closely is the same press.
+  /// macOS also reports key-up, which re-arms the shortcut at once (quick double taps work).
+  void _onShortcut() {
+    final now = DateTime.now();
+    final gap = now.difference(_lastHotkeyEvent);
+    _lastHotkeyEvent = now;
+    if (_hotkeyHeld && gap < _repeatWindow) return;
+    _hotkeyHeld = true;
+    toggle();
   }
 
   // ------------------------------------------------------------------ tray
@@ -475,7 +504,16 @@ class DesktopController extends ChangeNotifier
 
   /// Shortcut, tray, bubble tap or `ovoz --toggle`.
   Future<void> toggle({bool fromBubble = false}) async {
-    if (phase == OverlayPhase.recording) return stop();
+    if (_busy) return;
+    if (phase == OverlayPhase.recording) {
+      // A stop right after the start is never intended (stray repeat / double click).
+      final t = recStart;
+      if (t != null &&
+          DateTime.now().difference(t) < const Duration(milliseconds: 350)) {
+        return;
+      }
+      return stop();
+    }
     if (phase == OverlayPhase.loading) return;
     if (!fromBubble &&
         mode == DeskMode.panel &&
@@ -487,8 +525,20 @@ class DesktopController extends ChangeNotifier
   }
 
   Future<void> start({bool fromBubble = false, bool hold = false}) async {
-    if (phase == OverlayPhase.recording || phase == OverlayPhase.loading)
+    if (_busy ||
+        phase == OverlayPhase.recording ||
+        phase == OverlayPhase.loading) {
       return;
+    }
+    _busy = true;
+    try {
+      await _start(fromBubble: fromBubble, hold: hold);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _start({required bool fromBubble, required bool hold}) async {
     _cancelHide();
     _targetCaptured = await bridge.captureTarget();
     final s = app.settings.value;
@@ -573,7 +623,16 @@ class DesktopController extends ChangeNotifier
   }
 
   Future<void> stop() async {
-    if (phase != OverlayPhase.recording) return;
+    if (_busy || phase != OverlayPhase.recording) return;
+    _busy = true;
+    try {
+      await _stop();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _stop() async {
     _clock?.cancel();
     await _unregisterEsc();
     final r = await _rec.stop();
@@ -648,15 +707,18 @@ class DesktopController extends ChangeNotifier
   Future<void> _showMessage(Offset anchor, String msg) async {
     _returnToPanel = mode == DeskMode.panel;
     await _expandAt(anchor);
-    await _flash(msg);
+    await _flash(msg, const Duration(seconds: 6));
   }
 
-  Future<void> _flash(String msg) async {
+  Future<void> _flash(
+    String msg, [
+    Duration d = const Duration(milliseconds: 2600),
+  ]) async {
     notice = msg;
     result = null;
     phase = OverlayPhase.result;
     notifyListeners();
-    _scheduleCollapse(const Duration(milliseconds: 2600));
+    _scheduleCollapse(d);
   }
 
   void keepCardOpen() => _cancelHide();
