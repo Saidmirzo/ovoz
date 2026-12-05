@@ -18,6 +18,7 @@ class AppState extends ChangeNotifier {
   String query = '';
   bool bubbleRunning = false;
   bool overlayGranted = false;
+
   /// Start the bubble automatically once the user returns with the overlay permission.
   bool pendingBubbleStart = false;
 
@@ -56,7 +57,11 @@ class AppState extends ChangeNotifier {
 
   /// Transcribes a recorded file, stores it in history and copies it if enabled.
   /// Returns the stored entry (status ok or error).
-  Future<HistoryEntry> transcribe(File file, int durationMs, {HistoryEntry? existing}) async {
+  Future<HistoryEntry> transcribe(
+    File file,
+    int durationMs, {
+    HistoryEntry? existing,
+  }) async {
     final s = settings.value;
     final sw = Stopwatch()..start();
     final db = HistoryDb.instance;
@@ -65,37 +70,92 @@ class AppState extends ChangeNotifier {
       final latency = sw.elapsedMilliseconds;
       String? audio = file.path;
       if (!s.saveAudio) {
-        try { await file.delete(); } catch (_) {}
+        try {
+          await file.delete();
+        } catch (_) {}
         audio = null;
       }
       if (s.autoCopy) await Clipboard.setData(ClipboardData(text: r.text));
       int id;
       if (existing != null) {
         id = existing.id;
-        await db.update(id, {'text': r.text, 'model': r.model, 'status': 'ok', 'error': null, 'latency_ms': latency, 'audio_path': audio});
+        await db.update(id, {
+          'text': r.text,
+          'model': r.model,
+          'status': 'ok',
+          'error': null,
+          'latency_ms': latency,
+          'audio_path': audio,
+        });
       } else {
-        id = await db.insert(text: r.text, durationMs: durationMs, model: r.model, audioPath: audio, status: 'ok', source: 'app', latencyMs: latency);
+        id = await db.insert(
+          text: r.text,
+          durationMs: durationMs,
+          model: r.model,
+          audioPath: audio,
+          status: 'ok',
+          source: 'app',
+          latencyMs: latency,
+        );
       }
       await refreshHistory();
-      return history.firstWhere((e) => e.id == id, orElse: () => _fake(id, r.text, durationMs, r.model, 'ok', null, latency, audio));
+      return history.firstWhere(
+        (e) => e.id == id,
+        orElse: () =>
+            _fake(id, r.text, durationMs, r.model, 'ok', null, latency, audio),
+      );
     } catch (e) {
       final msg = e is TranscribeException ? e.message : 'Xatolik: $e';
       final latency = sw.elapsedMilliseconds;
       int id;
       if (existing != null) {
         id = existing.id;
-        await db.update(id, {'status': 'error', 'error': msg, 'latency_ms': latency});
+        await db.update(id, {
+          'status': 'error',
+          'error': msg,
+          'latency_ms': latency,
+        });
       } else {
-        id = await db.insert(text: '', durationMs: durationMs, audioPath: file.path, status: 'error', error: msg, source: 'app', latencyMs: latency);
+        id = await db.insert(
+          text: '',
+          durationMs: durationMs,
+          audioPath: file.path,
+          status: 'error',
+          error: msg,
+          source: 'app',
+          latencyMs: latency,
+        );
       }
       await refreshHistory();
-      return history.firstWhere((e) => e.id == id, orElse: () => _fake(id, '', durationMs, null, 'error', msg, latency, file.path));
+      return history.firstWhere(
+        (e) => e.id == id,
+        orElse: () =>
+            _fake(id, '', durationMs, null, 'error', msg, latency, file.path),
+      );
     }
   }
 
-  HistoryEntry _fake(int id, String text, int dur, String? model, String status, String? err, int lat, String? audio) =>
-      HistoryEntry(id: id, createdAt: DateTime.now(), text: text, durationMs: dur, model: model, audioPath: audio,
-          status: status, error: err, source: 'app', latencyMs: lat);
+  HistoryEntry _fake(
+    int id,
+    String text,
+    int dur,
+    String? model,
+    String status,
+    String? err,
+    int lat,
+    String? audio,
+  ) => HistoryEntry(
+    id: id,
+    createdAt: DateTime.now(),
+    text: text,
+    durationMs: dur,
+    model: model,
+    audioPath: audio,
+    status: status,
+    error: err,
+    source: 'app',
+    latencyMs: lat,
+  );
 
   Future<HistoryEntry?> retry(HistoryEntry e) async {
     if (!e.hasAudio) return null;

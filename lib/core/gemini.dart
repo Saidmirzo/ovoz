@@ -83,14 +83,23 @@ Output only the transcription text.''';
   }
 
   static bool _thinking(String m) =>
-      m.startsWith('gemini-3') && m.contains('flash') && !m.contains('transcribe') && !m.contains('lite');
+      m.startsWith('gemini-3') &&
+      m.contains('flash') &&
+      !m.contains('transcribe') &&
+      !m.contains('lite');
 
   static Future<TranscribeResult> transcribe(File wav, AppSettings s) async {
     final keys = s.orderedKeys.where((k) => k.key.trim().isNotEmpty).toList();
-    if (keys.isEmpty) throw TranscribeException('API kalit kiritilmagan. Sozlamalardan kalit qo‘shing.');
+    if (keys.isEmpty)
+      throw TranscribeException(
+        'API kalit kiritilmagan. Sozlamalardan kalit qo‘shing.',
+      );
     final bytes = await wav.readAsBytes();
     final mime = mimeFor(wav.path);
-    if (mime == 'audio/wav' && isSilent(bytes)) throw TranscribeException('Ovoz eshitilmadi. Mikrofonga yaqinroq va balandroq gapirib ko‘ring.');
+    if (mime == 'audio/wav' && isSilent(bytes))
+      throw TranscribeException(
+        'Ovoz eshitilmadi. Mikrofonga yaqinroq va balandroq gapirib ko‘ring.',
+      );
     final b64 = base64Encode(bytes);
     final models = {s.model, ...fallbackModels}.toList();
     final bad = <String>{};
@@ -101,20 +110,28 @@ Output only the transcription text.''';
         final r = await _call(model, k.key, b64, mime, s, _thinking(model));
         if (r.ok) {
           final text = postProcess(r.text, s.apostrophe);
-          if (text.isEmpty) throw TranscribeException('Nutq aniqlanmadi. Biroz balandroq gapirib ko‘ring.');
+          if (text.isEmpty)
+            throw TranscribeException(
+              'Nutq aniqlanmadi. Biroz balandroq gapirib ko‘ring.',
+            );
           return TranscribeResult(text, model, k.name);
         }
-        if (r.code == 0) throw TranscribeException('Internet aloqasi yo‘q: ${r.message}');
-        if ((r.code == 400 && r.message.toLowerCase().contains('api key')) || r.code == 401 || r.code == 403) {
+        if (r.code == 0)
+          throw TranscribeException('Internet aloqasi yo‘q: ${r.message}');
+        if ((r.code == 400 && r.message.toLowerCase().contains('api key')) ||
+            r.code == 401 ||
+            r.code == 403) {
           bad.add(k.id);
           lastError = '“${k.name}” kaliti yaroqsiz yoki rad etildi';
         } else if (r.code == 429) {
-          lastError = 'Limit tugadi (429). Boshqa kalit yoki keyinroq urinib ko‘ring.';
+          lastError =
+              'Limit tugadi (429). Boshqa kalit yoki keyinroq urinib ko‘ring.';
         } else if (r.code == 404) {
           lastError = 'Model topilmadi: $model';
           break;
         } else {
-          lastError = 'Xatolik ${r.code}: ${r.message.length > 160 ? r.message.substring(0, 160) : r.message}';
+          lastError =
+              'Xatolik ${r.code}: ${r.message.length > 160 ? r.message.substring(0, 160) : r.message}';
         }
       }
     }
@@ -125,12 +142,17 @@ Output only the transcription text.''';
   static Future<String?> testKey(String key) async {
     try {
       final res = await http
-          .get(Uri.parse('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1'),
-              headers: {'x-goog-api-key': key.trim()})
+          .get(
+            Uri.parse(
+              'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
+            ),
+            headers: {'x-goog-api-key': key.trim()},
+          )
           .timeout(const Duration(seconds: 15));
       if (res.statusCode == 200) return null;
       try {
-        return (jsonDecode(res.body)['error']['message'] as String?) ?? 'Xatolik ${res.statusCode}';
+        return (jsonDecode(res.body)['error']['message'] as String?) ??
+            'Xatolik ${res.statusCode}';
       } catch (_) {
         return 'Xatolik ${res.statusCode}';
       }
@@ -139,23 +161,30 @@ Output only the transcription text.''';
     }
   }
 
-  static Future<_Resp> _call(String model, String key, String b64, String mime, AppSettings s, bool thinking) async {
+  static Future<_Resp> _call(
+    String model,
+    String key,
+    String b64,
+    String mime,
+    AppSettings s,
+    bool thinking,
+  ) async {
     final body = {
       'systemInstruction': {
         'parts': [
-          {'text': systemPrompt(s.script)}
-        ]
+          {'text': systemPrompt(s.script)},
+        ],
       },
       'contents': [
         {
           'role': 'user',
           'parts': [
             {
-              'inlineData': {'mimeType': mime, 'data': b64}
+              'inlineData': {'mimeType': mime, 'data': b64},
             },
-            {'text': 'Transcribe this audio.'}
-          ]
-        }
+            {'text': 'Transcribe this audio.'},
+          ],
+        },
       ],
       'generationConfig': {
         'temperature': 0,
@@ -165,14 +194,24 @@ Output only the transcription text.''';
     try {
       final res = await http
           .post(
-            Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent'),
-            headers: {'Content-Type': 'application/json', 'x-goog-api-key': key},
+            Uri.parse(
+              'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+            ),
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key,
+            },
             body: jsonEncode(body),
           )
           .timeout(const Duration(seconds: 90));
       if (res.statusCode == 200) {
-        final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
-        final parts = (((j['candidates'] as List?)?.firstOrNull as Map?)?['content'] as Map?)?['parts'] as List? ?? [];
+        final j =
+            jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+        final parts =
+            (((j['candidates'] as List?)?.firstOrNull as Map?)?['content']
+                    as Map?)?['parts']
+                as List? ??
+            [];
         final text = parts
             .whereType<Map>()
             .where((p) => p['thought'] != true)

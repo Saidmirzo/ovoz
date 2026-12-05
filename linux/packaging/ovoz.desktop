@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Ovoz
+GenericName=Voice to text
+Comment=O‘zbekcha ovozdan matnga — Uzbek speech to text with Gemini
+Exec=ovoz
+Icon=ovoz
+Terminal=false
+Categories=Utility;Accessibility;AudioVideo;
+Keywords=voice;dictation;speech;uzbek;ovoz;
+StartupWMClass=uz.ovoz.app
+Actions=toggle;
+
+[Desktop Action toggle]
+Name=Yozishni boshlash / tugatish
+Exec=ovoz --toggle

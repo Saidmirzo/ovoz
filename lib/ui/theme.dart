@@ -38,7 +38,9 @@ ThemeData buildTheme(Brightness b) {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: dark ? Colors.white10 : const Color(0x0F000000)),
+        side: BorderSide(
+          color: dark ? Colors.white10 : const Color(0x0F000000),
+        ),
       ),
     ),
     appBarTheme: AppBarTheme(
@@ -46,26 +48,46 @@ ThemeData buildTheme(Brightness b) {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: scheme.onSurface, letterSpacing: -0.5),
+      titleTextStyle: TextStyle(
+        fontSize: 26,
+        fontWeight: FontWeight.w800,
+        color: scheme.onSurface,
+        letterSpacing: -0.5,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: cardColor,
       indicatorColor: scheme.primary.withValues(alpha: 0.14),
       surfaceTintColor: Colors.transparent,
-      labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: scheme.onSurface)),
+      labelTextStyle: WidgetStatePropertyAll(
+        TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        ),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : null),
-      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? scheme.primary : null),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? scheme.primary : null,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFEFEFF6),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      fillColor: dark
+          ? Colors.white.withValues(alpha: 0.06)
+          : const Color(0xFFEFEFF6),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
   );
@@ -77,14 +99,17 @@ class SectionLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(6, 22, 6, 10),
-        child: Text(text.toUpperCase(),
-            style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.1,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5))),
-      );
+    padding: const EdgeInsets.fromLTRB(6, 22, 6, 10),
+    child: Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.1,
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+      ),
+    ),
+  );
 }
 
 /// The app's logo mark: gradient squircle with a mic and sound waves.
@@ -93,13 +118,23 @@ class LogoMark extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          gradient: Brand.gradient,
-          borderRadius: BorderRadius.circular(size * 0.3),
-          boxShadow: [BoxShadow(color: Brand.indigo.withValues(alpha: 0.35), blurRadius: size * 0.4, offset: Offset(0, size * 0.12))],
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      gradient: Brand.gradient,
+      borderRadius: BorderRadius.circular(size * 0.3),
+      boxShadow: [
+        BoxShadow(
+          color: Brand.indigo.withValues(alpha: 0.35),
+          blurRadius: size * 0.4,
+          offset: Offset(0, size * 0.12),
         ),
-        child: Icon(Icons.graphic_eq_rounded, color: Colors.white, size: size * 0.6),
-      );
+      ],
+    ),
+    child: Icon(
+      Icons.graphic_eq_rounded,
+      color: Colors.white,
+      size: size * 0.6,
+    ),
+  );
 }

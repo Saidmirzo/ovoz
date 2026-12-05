@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show sqfliteFfiInit, databaseFactoryFfi;
 
 class HistoryEntry {
   HistoryEntry({
@@ -32,17 +35,17 @@ class HistoryEntry {
   bool get hasAudio => audioPath != null && File(audioPath!).existsSync();
 
   factory HistoryEntry.fromRow(Map<String, Object?> r) => HistoryEntry(
-        id: r['id'] as int,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
-        text: r['text'] as String? ?? '',
-        durationMs: r['duration_ms'] as int? ?? 0,
-        model: r['model'] as String?,
-        audioPath: r['audio_path'] as String?,
-        status: r['status'] as String? ?? 'ok',
-        error: r['error'] as String?,
-        source: r['source'] as String? ?? 'app',
-        latencyMs: r['latency_ms'] as int? ?? 0,
-      );
+    id: r['id'] as int,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
+    text: r['text'] as String? ?? '',
+    durationMs: r['duration_ms'] as int? ?? 0,
+    model: r['model'] as String?,
+    audioPath: r['audio_path'] as String?,
+    status: r['status'] as String? ?? 'ok',
+    error: r['error'] as String?,
+    source: r['source'] as String? ?? 'app',
+    latencyMs: r['latency_ms'] as int? ?? 0,
+  );
 }
 
 /// Shared with the Android bubble service (same file + schema, see Store.kt).
@@ -66,9 +69,29 @@ class HistoryDb {
 
   Future<Database> get db async {
     if (_db != null) return _db!;
-    final path = p.join(await getDatabasesPath(), 'ovoz.db');
-    _db = await openDatabase(path, version: 1, onCreate: (d, _) => d.execute(_create),
-        onOpen: (d) => d.execute(_create));
+    final String path;
+    DatabaseFactory factory = databaseFactory;
+    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      // Desktop: bundled SQLite through FFI, stored next to the app's other data.
+      if (Platform.isWindows || Platform.isLinux) {
+        sqfliteFfiInit();
+        factory = databaseFactoryFfi;
+      }
+      final dir = await getApplicationSupportDirectory();
+      await dir.create(recursive: true);
+      path = p.join(dir.path, 'ovoz.db');
+    } else {
+      // Mobile: same file the Android bubble service writes to (Store.kt).
+      path = p.join(await getDatabasesPath(), 'ovoz.db');
+    }
+    _db = await factory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (d, _) => d.execute(_create),
+        onOpen: (d) => d.execute(_create),
+      ),
+    );
     return _db!;
   }
 
@@ -76,7 +99,12 @@ class HistoryDb {
     final d = await db;
     final rows = query.trim().isEmpty
         ? await d.query('history', orderBy: 'created_at DESC')
-        : await d.query('history', where: 'text LIKE ?', whereArgs: ['%${query.trim()}%'], orderBy: 'created_at DESC');
+        : await d.query(
+            'history',
+            where: 'text LIKE ?',
+            whereArgs: ['%${query.trim()}%'],
+            orderBy: 'created_at DESC',
+          );
     return rows.map(HistoryEntry.fromRow).toList();
   }
 
@@ -113,7 +141,9 @@ class HistoryDb {
     final d = await db;
     await d.delete('history', where: 'id = ?', whereArgs: [e.id]);
     if (e.audioPath != null) {
-      try { await File(e.audioPath!).delete(); } catch (_) {}
+      try {
+        await File(e.audioPath!).delete();
+      } catch (_) {}
     }
   }
 
@@ -123,7 +153,9 @@ class HistoryDb {
     for (final r in rows) {
       final path = r['audio_path'] as String?;
       if (path != null) {
-        try { await File(path).delete(); } catch (_) {}
+        try {
+          await File(path).delete();
+        } catch (_) {}
       }
     }
     await d.delete('history');

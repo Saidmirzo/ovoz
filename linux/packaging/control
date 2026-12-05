@@ -1,0 +1,12 @@
+Package: ovoz
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Saidmirzo <105341094+Saidmirzo@users.noreply.github.com>
+Depends: libgtk-3-0, libkeybinder-3.0-0, libayatana-appindicator3-1, libxtst6, pulseaudio-utils | pipewire-pulse
+Recommends: ffmpeg
+Homepage: https://github.com/Saidmirzo/ovoz
+Description: Ovoz - Uzbek voice to text (Gemini)
+ Dictate in Uzbek anywhere: press Ctrl+Alt+Space, speak, press again and the
+ text is typed where your cursor is. Floating mic button, history, sharing.

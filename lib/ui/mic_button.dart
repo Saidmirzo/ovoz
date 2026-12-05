@@ -30,8 +30,12 @@ class MicButton extends StatefulWidget {
   State<MicButton> createState() => _MicButtonState();
 }
 
-class _MicButtonState extends State<MicButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _ticker = AnimationController(vsync: this, duration: const Duration(seconds: 1))..repeat();
+class _MicButtonState extends State<MicButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ticker = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
   double _smooth = 0;
   bool _pressed = false;
   final _start = DateTime.now();
@@ -47,20 +51,35 @@ class _MicButtonState extends State<MicButton> with SingleTickerProviderStateMix
     final area = widget.size * 2.6;
     return RawGestureDetector(
       gestures: {
-        LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-          () => LongPressGestureRecognizer(duration: const Duration(milliseconds: 260)),
-          (r) => r
-            ..onLongPressStart = (_) { widget.onHoldStart(); }
-            ..onLongPressEnd = (_) { setState(() => _pressed = false); widget.onHoldEnd(); },
-        ),
-        TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-          () => TapGestureRecognizer(),
-          (r) => r
-            ..onTapDown = (_) { setState(() => _pressed = true); }
-            ..onTapCancel = () { setState(() => _pressed = false); }
-            ..onTapUp = (_) { setState(() => _pressed = false); }
-            ..onTap = widget.onTap,
-        ),
+        LongPressGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+              () => LongPressGestureRecognizer(
+                duration: const Duration(milliseconds: 260),
+              ),
+              (r) => r
+                ..onLongPressStart = (_) {
+                  widget.onHoldStart();
+                }
+                ..onLongPressEnd = (_) {
+                  setState(() => _pressed = false);
+                  widget.onHoldEnd();
+                },
+            ),
+        TapGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              () => TapGestureRecognizer(),
+              (r) => r
+                ..onTapDown = (_) {
+                  setState(() => _pressed = true);
+                }
+                ..onTapCancel = () {
+                  setState(() => _pressed = false);
+                }
+                ..onTapUp = (_) {
+                  setState(() => _pressed = false);
+                }
+                ..onTap = widget.onTap,
+            ),
       },
       child: AnimatedBuilder(
         animation: _ticker,
@@ -80,9 +99,18 @@ class _MicButtonState extends State<MicButton> with SingleTickerProviderStateMix
               ),
               child: Center(
                 child: AnimatedScale(
-                  scale: _pressed ? 0.92 : (widget.state == MicState.recording ? 1 + _smooth * 0.08 : 1),
+                  scale: _pressed
+                      ? 0.92
+                      : (widget.state == MicState.recording
+                            ? 1 + _smooth * 0.08
+                            : 1),
                   duration: const Duration(milliseconds: 120),
-                  child: _Core(size: widget.size, state: widget.state, t: t, level: _smooth),
+                  child: _Core(
+                    size: widget.size,
+                    state: widget.state,
+                    t: t,
+                    level: _smooth,
+                  ),
                 ),
               ),
             ),
@@ -94,7 +122,12 @@ class _MicButtonState extends State<MicButton> with SingleTickerProviderStateMix
 }
 
 class _Core extends StatelessWidget {
-  const _Core({required this.size, required this.state, required this.t, required this.level});
+  const _Core({
+    required this.size,
+    required this.state,
+    required this.t,
+    required this.level,
+  });
   final double size;
   final MicState state;
   final double t;
@@ -119,12 +152,20 @@ class _Core extends StatelessWidget {
         ],
       ),
       child: switch (state) {
-        MicState.idle => Icon(Icons.mic_rounded, color: Colors.white, size: size * 0.44),
+        MicState.idle => Icon(
+          Icons.mic_rounded,
+          color: Colors.white,
+          size: size * 0.44,
+        ),
         MicState.recording => CustomPaint(painter: _BarsPainter(t, level)),
         MicState.loading => Padding(
-            padding: EdgeInsets.all(size * 0.26),
-            child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 3.5, strokeCap: StrokeCap.round),
+          padding: EdgeInsets.all(size * 0.26),
+          child: const CircularProgressIndicator(
+            color: Colors.white,
+            strokeWidth: 3.5,
+            strokeCap: StrokeCap.round,
           ),
+        ),
       },
     );
   }
@@ -146,7 +187,8 @@ class _BarsPainter extends CustomPainter {
     for (var i = 0; i < 5; i++) {
       final x = r + (i - 2) * r * 0.22;
       final wave = math.sin(t * 7.5 + i * 1.3) * 0.5 + 0.5;
-      final h = r * (0.12 + shape[i] * (0.16 + level * 0.5) * (0.55 + 0.45 * wave));
+      final h =
+          r * (0.12 + shape[i] * (0.16 + level * 0.5) * (0.55 + 0.45 * wave));
       c.drawLine(Offset(x, r - h), Offset(x, r + h), p);
     }
   }
@@ -156,7 +198,13 @@ class _BarsPainter extends CustomPainter {
 }
 
 class _AuraPainter extends CustomPainter {
-  _AuraPainter({required this.t, required this.level, required this.radius, required this.state, required this.dark});
+  _AuraPainter({
+    required this.t,
+    required this.level,
+    required this.radius,
+    required this.state,
+    required this.dark,
+  });
   final double t;
   final double level;
   final double radius;
@@ -170,9 +218,14 @@ class _AuraPainter extends CustomPainter {
     if (state == MicState.idle) {
       // calm breathing halo
       final b = 0.5 + 0.5 * math.sin(t * 2);
-      final halo = Paint()..color = Brand.indigo.withValues(alpha: 0.10 + 0.05 * b);
+      final halo = Paint()
+        ..color = Brand.indigo.withValues(alpha: 0.10 + 0.05 * b);
       canvas.drawCircle(c, r0 * (1.28 + 0.06 * b), halo);
-      canvas.drawCircle(c, r0 * (1.58 + 0.08 * b), Paint()..color = Brand.indigo.withValues(alpha: 0.05));
+      canvas.drawCircle(
+        c,
+        r0 * (1.58 + 0.08 * b),
+        Paint()..color = Brand.indigo.withValues(alpha: 0.05),
+      );
       return;
     }
     if (state == MicState.loading) {
@@ -180,8 +233,10 @@ class _AuraPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
-        ..shader = SweepGradient(colors: [Brand.indigo.withValues(alpha: 0), Brand.violet], transform: GradientRotation(t * 4))
-            .createShader(Rect.fromCircle(center: c, radius: r0 * 1.35));
+        ..shader = SweepGradient(
+          colors: [Brand.indigo.withValues(alpha: 0), Brand.violet],
+          transform: GradientRotation(t * 4),
+        ).createShader(Rect.fromCircle(center: c, radius: r0 * 1.35));
       canvas.drawCircle(c, r0 * 1.35, p);
       return;
     }
@@ -192,7 +247,11 @@ class _AuraPainter extends CustomPainter {
       glowR,
       Paint()
         ..shader = RadialGradient(
-          colors: [Brand.rose.withValues(alpha: 0.35), Brand.violet.withValues(alpha: 0.12), Brand.violet.withValues(alpha: 0)],
+          colors: [
+            Brand.rose.withValues(alpha: 0.35),
+            Brand.violet.withValues(alpha: 0.12),
+            Brand.violet.withValues(alpha: 0),
+          ],
           stops: [r0 / glowR, 0.7, 1],
         ).createShader(Rect.fromCircle(center: c, radius: glowR)),
     );
@@ -213,7 +272,8 @@ class _AuraPainter extends CustomPainter {
     const steps = 96;
     for (var s = 0; s <= steps; s++) {
       final th = s / steps * 2 * math.pi;
-      final wob = math.sin(5 * th + t * 3.1) * 0.55 + math.sin(3 * th - t * 2.3) * 0.45;
+      final wob =
+          math.sin(5 * th + t * 3.1) * 0.55 + math.sin(3 * th - t * 2.3) * 0.45;
       final rr = r0 + 8 + (4 + level * 22) * (0.5 + 0.5 * wob);
       final pt = c + Offset(math.cos(th), math.sin(th)) * rr;
       s == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
@@ -228,8 +288,9 @@ class _AuraPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..shader = const SweepGradient(colors: [Brand.rose, Color(0xFFFFB86B), Brand.violet, Brand.rose])
-            .createShader(Rect.fromCircle(center: c, radius: r0 * 2)),
+        ..shader = const SweepGradient(
+          colors: [Brand.rose, Color(0xFFFFB86B), Brand.violet, Brand.rose],
+        ).createShader(Rect.fromCircle(center: c, radius: r0 * 2)),
     );
     canvas.restore();
   }

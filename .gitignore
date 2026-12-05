@@ -51,3 +51,8 @@ assets/.env
 # Local build outputs
 *.apk
 *.aab
+
+# Release packaging output
+/dist/
+/dmg/
+/pkg/

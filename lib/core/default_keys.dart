@@ -7,7 +7,8 @@ Future<String> loadDefaultApiKey() async {
     final env = await rootBundle.loadString('assets/.env');
     for (final line in env.split('\n')) {
       final t = line.trim();
-      if (t.startsWith('GEMINI_API_KEY=')) return t.substring('GEMINI_API_KEY='.length).trim();
+      if (t.startsWith('GEMINI_API_KEY='))
+        return t.substring('GEMINI_API_KEY='.length).trim();
     }
   } catch (_) {}
   return '';

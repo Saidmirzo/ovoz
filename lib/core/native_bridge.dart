@@ -29,15 +29,31 @@ class NativeBridge {
 
   bool get supportsBubble => Platform.isAndroid;
 
-  Future<bool> canDrawOverlays() async =>
-      supportsBubble ? (await _ch.invokeMethod<bool>('canDrawOverlays') ?? false) : false;
-  Future<void> requestOverlay() async { if (supportsBubble) await _ch.invokeMethod('requestOverlay'); }
-  Future<bool> isBubbleRunning() async =>
-      supportsBubble ? (await _ch.invokeMethod<bool>('isBubbleRunning') ?? false) : false;
-  Future<bool> startBubble() async =>
-      supportsBubble ? (await _ch.invokeMethod<bool>('startBubble') ?? false) : false;
-  Future<void> stopBubble() async { if (supportsBubble) await _ch.invokeMethod('stopBubble'); }
-  Future<void> settingsChanged() async { if (supportsBubble) await _ch.invokeMethod('settingsChanged'); }
-  Future<void> moveToBackground() async { if (supportsBubble) await _ch.invokeMethod('moveToBackground'); }
-  Future<String?> initialTab() async => supportsBubble ? _ch.invokeMethod<String>('initialTab') : null;
+  Future<bool> canDrawOverlays() async => supportsBubble
+      ? (await _ch.invokeMethod<bool>('canDrawOverlays') ?? false)
+      : false;
+  Future<void> requestOverlay() async {
+    if (supportsBubble) await _ch.invokeMethod('requestOverlay');
+  }
+
+  Future<bool> isBubbleRunning() async => supportsBubble
+      ? (await _ch.invokeMethod<bool>('isBubbleRunning') ?? false)
+      : false;
+  Future<bool> startBubble() async => supportsBubble
+      ? (await _ch.invokeMethod<bool>('startBubble') ?? false)
+      : false;
+  Future<void> stopBubble() async {
+    if (supportsBubble) await _ch.invokeMethod('stopBubble');
+  }
+
+  Future<void> settingsChanged() async {
+    if (supportsBubble) await _ch.invokeMethod('settingsChanged');
+  }
+
+  Future<void> moveToBackground() async {
+    if (supportsBubble) await _ch.invokeMethod('moveToBackground');
+  }
+
+  Future<String?> initialTab() async =>
+      supportsBubble ? _ch.invokeMethod<String>('initialTab') : null;
 }
