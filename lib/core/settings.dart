@@ -76,7 +76,7 @@ class AppSettings {
     this.hotkey,
     this.pasteAtCursor = true,
     this.nearCursor = true,
-    this.desktopBubble = true,
+    this.desktopBubble = false,
   });
 
   final bool showResult;
@@ -177,7 +177,7 @@ class AppSettings {
     'hotkey': hotkey,
     'pasteAtCursor': pasteAtCursor,
     'nearCursor': nearCursor,
-    'desktopBubble': desktopBubble,
+    'desktopBubbleOn': desktopBubble,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
@@ -201,7 +201,7 @@ class AppSettings {
         : Map<String, dynamic>.from(j['hotkey'] as Map),
     pasteAtCursor: j['pasteAtCursor'] as bool? ?? true,
     nearCursor: j['nearCursor'] as bool? ?? true,
-    desktopBubble: j['desktopBubble'] as bool? ?? true,
+    desktopBubble: j['desktopBubbleOn'] as bool? ?? false,
   );
 }
 

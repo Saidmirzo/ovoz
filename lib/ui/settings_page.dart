@@ -220,7 +220,7 @@ class SettingsPage extends StatelessWidget {
                                 icon: Icons.bubble_chart_rounded,
                                 title: 'Suzuvchi tugma',
                                 subtitle:
-                                    'Oyna yopilganda ekran chekkasida turadi',
+                                    'Doim ekranda turadi. O‘chiq bo‘lsa — faqat yorliq bosilganda chiqadi',
                                 value: s.desktopBubble,
                                 onChanged: (v) => ctl.update(
                                   (x) => x.copyWith(desktopBubble: v),

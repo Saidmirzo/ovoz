@@ -1,4 +1,9 @@
-## Ovoz 1.0.1 — telefon va kompyuter uchun
+## Ovoz 1.0.2 — telefon va kompyuter uchun
+
+### Tuzatildi (1.0.2)
+- **macOS: yozish oynasi qora fon bilan chiqardi** — endi fon shaffof, faqat tugma va karta ko‘rinadi.
+- **Kompyuterda mikrofon tugmasi ekranda doim turmaydi**: oyna faqat yorliq bosilganda chiqadi va ish tugagach yo‘qoladi.
+  Doimiy suzuvchi tugma kerak bo‘lsa — Sozlamalar → “Suzuvchi tugma”.
 
 ### Tuzatildi (1.0.1)
 - **Kompyuterda yorliq bosilganda ilova yopilib qolardi** (macOS, Windows). Yozish boshlanganda Esc tugmasi

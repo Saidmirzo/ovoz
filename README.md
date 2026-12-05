@@ -45,7 +45,7 @@ Natija tugma yonida chiqadi. Pastki o‘rtaga sudrasangiz yopiladi.
 **Kompyuterda (macOS · Windows · Linux)**
 - Global yorliq: **⌃⇧Space** (macOS) yoki **Ctrl+Alt+Space** (Windows/Linux). Bosing → gapiring → yana bosing. Sozlamalarda o‘zgartiriladi.
 - Animatsiya **matn kursori yonida** chiqadi, natija **kursor turgan joyga yoziladi**.
-- Suzuvchi tugma ham bor: sudrab qo‘yiladi, pastki o‘rtaga olib borilsa yashirinadi.
+- Oyna faqat yorliq bosilganda chiqadi, ish tugagach yo‘qoladi. Xohlasangiz, Sozlamalarda doimiy suzuvchi tugmani yoqing.
 - Tray / menyu satrida ishlab turadi. Esc — bekor qilish.
 
 ## Skrinshotlar

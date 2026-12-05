@@ -401,7 +401,7 @@ class _DesktopCard extends StatelessWidget {
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           Text(
-                            'Oyna yopilganda ekran chekkasida turadi',
+                            'Doim ekranda turadi. O‘chiq bo‘lsa — faqat yorliq bosilganda chiqadi',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: cs.onSurface.withValues(alpha: 0.6),

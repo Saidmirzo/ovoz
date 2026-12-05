@@ -28,7 +28,8 @@ Qisqa qo‘llanma chiqadi:
 3. Yana **⌃⇧Space** bosing — matn kursor turgan joyga yoziladi (buferda ham qoladi).
 
 - **Esc** — yozishni bekor qilish.
-- **Suzuvchi tugma**: oynani yopganingizda ekran chekkasida qoladi. Bosing — yozish, bosib turing — gapirib qo‘yib yuboring,
+- **Suzuvchi tugma** (ixtiyoriy, standart holatda o‘chiq — Sozlamalarda yoqiladi): yoqilsa ekran chekkasida doim turadi.
+  O‘chiq bo‘lsa oyna faqat yorliq bosilganda chiqadi va ish tugagach yo‘qoladi. Bosing — yozish, bosib turing — gapirib qo‘yib yuboring,
   sudrang — joyini o‘zgartiring, pastki o‘rtaga olib boring — yashiring, o‘ng tugma — ilovani ochish.
 - **Menyu satri** (yuqoridagi mikrofon belgisi): ochish, yozish, suzuvchi tugma, chiqish.
 - Yorliqni o‘zgartirish: **Sozlamalar → Kompyuterda yozish → Yozish yorlig‘i**.

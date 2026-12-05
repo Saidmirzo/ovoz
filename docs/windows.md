@@ -23,7 +23,8 @@ arxivni oching va `ovoz.exe` ni ishga tushiring.
 3. Yana **Ctrl+Alt+Space** — matn kursor turgan joyga yoziladi (Ctrl+V avtomatik bosiladi, buferda ham qoladi).
 
 - **Esc** — bekor qilish.
-- **Suzuvchi tugma** — oynani yopganda ekran chekkasida qoladi va boshqa dasturlardan fokusni olmaydi:
+- **Suzuvchi tugma** (ixtiyoriy, standart holatda o‘chiq — Sozlamalarda yoqiladi) — yoqilsa ekran chekkasida turadi va fokusni olmaydi.
+  O‘chiq bo‘lsa oyna faqat yorliq bosilganda chiqadi va ish tugagach yo‘qoladi. Tugma:
   bosing — yozish, sudrang — ko‘chirish, pastki o‘rtaga — yashirish, o‘ng tugma — ilovani ochish.
 - **Tray** (soat yonidagi belgi): chap tugma — ilovani ochish, o‘ng tugma — menyu (yozish, suzuvchi tugma, chiqish).
 

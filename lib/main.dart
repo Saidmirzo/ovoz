@@ -90,6 +90,8 @@ class _DesktopRootState extends State<DesktopRoot> {
         await c.showPanel();
       case 'bubble':
         await c.enterBubble();
+      case 'hide':
+        await c.hidePanel();
       case 'wizard':
         ShellControl.wizard?.call(int.parse(parts.length > 1 ? parts[1] : '0'));
       default:

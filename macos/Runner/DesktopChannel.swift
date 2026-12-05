@@ -63,6 +63,9 @@ final class DesktopChannel: NSObject {
     case "setOverlay":
       let on = args["on"] as? Bool ?? false
       if let w = window {
+        w.isOpaque = false
+        w.backgroundColor = .clear
+        w.hasShadow = !on
         w.level = on ? .floating : .normal
         w.collectionBehavior = on ? [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary] : [.managed]
       }
